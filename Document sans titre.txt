@@ -1,0 +1,98 @@
+﻿const int capteurLumiere = A0;
+const float Rfixe = 10000.0; // résistance fixe (10 kΩ) du pont
+
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Mesure approximate en lux (LDR)");
+}
+
+
+void loop() {
+  int val = analogRead(capteurLumiere);
+
+
+  // conversion ADC -> tension
+  float Vout = val * (5.0 / 1023.0);
+
+
+  // calcul de la resistance du LDR
+  float Rldr = Rfixe * ((5.0 / Vout) - 1.0);
+
+
+  // estimation de lux (approximation empirique)
+  float lux = 2500.0 / Rldr;
+
+
+  Serial.print("ADC = "); Serial.print(val);
+  Serial.print("  R_LDR = "); Serial.print(Rldr);
+  Serial.print(" ohm");
+  Serial.print("  Lux ~ "); Serial.println(lux);
+
+
+  delay(1000);
+}
+
+
+
+
+
+
+code humidité
+
+
+
+
+
+
+
+
+
+
+#include <DHT.h>
+
+
+// ----- Configuration -----
+#define DHTPIN 2        // Pin où est connecté le capteur
+#define DHTTYPE DHT11   // DHT11 (remplacer par DHT22 si besoin)
+
+
+// Initialisation du capteur
+DHT dht(DHTPIN, DHTTYPE);
+
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Lecture du capteur DHT...");
+  dht.begin();
+}
+
+
+void loop() {
+  // Attente entre deux mesures
+  delay(2000);
+
+
+  // Lecture de l'humidité
+  float humidite = dht.readHumidity();
+  // Lecture de la température (en °C)
+  float temperature = dht.readTemperature();
+
+
+  // Vérification si la lecture a échoué
+  if (isnan(humidite) || isnan(temperature)) {
+    Serial.println("Erreur de lecture du capteur DHT !");
+    return;
+  }
+
+
+  // Affichage des résultats
+  Serial.print("Humidite : ");
+  Serial.print(humidite);
+  Serial.print(" %\t");
+
+
+  Serial.print("Temperature : ");
+  Serial.print(temperature);
+  Serial.println(" °C");
+}
